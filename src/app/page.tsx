@@ -8,7 +8,10 @@ import { HomeFeatured } from "@/components/home/HomeFeatured";
 import { uiText } from "@/content/ui-text";
 import { getHomeArticles } from "@/lib/data/articles";
 
-export const metadata: Metadata = { title: uiText.home.title };
+// La plantilla del layout no se aplica a la página de su mismo nivel, así que la Home lleva el título completo.
+export const metadata: Metadata = {
+  title: { absolute: uiText.meta.titleTemplate.replace("%s", uiText.home.title) },
+};
 
 export default async function HomePage() {
   // Los 2 grandes y los 4 pequeños salen de lo marcado en Studio ("Destacado en"); si faltan, completan los más recientes.
