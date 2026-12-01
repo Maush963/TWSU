@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isSpam } from "@/lib/forms/antispam";
 import { getClientKey } from "@/lib/forms/client-ip";
 import { createRateLimiter } from "@/lib/forms/rate-limit";
+import { MAX_BODY_BYTES, isJson, isSameOrigin } from "@/lib/forms/request-guard";
 import { subscribeSchema } from "@/lib/forms/schemas";
 import { getMailProvider } from "@/lib/mail";
 
@@ -12,7 +13,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false }, { status: 429 });
   }
 
-  const body: unknown = await request.json().catch(() => null);
+  if (!isSameOrigin(request.headers)) {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
+  if (!isJson(request.headers)) {
+    return NextResponse.json({ ok: false }, { status: 415 });
+  }
+
+  const raw = await request.text().catch(() => "");
+  if (raw.length > MAX_BODY_BYTES) {
+    return NextResponse.json({ ok: false }, { status: 413 });
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // Se trata como cuerpo inválido más abajo.
+  }
   const parsed = subscribeSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ ok: false }, { status: 400 });
