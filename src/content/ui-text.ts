@@ -5,7 +5,7 @@ export const uiText = {
   meta: {
     title: "TWSU",
     description: "TWSU, atlas de casos y perspectivas de marca por el mundo.",
-    titleTemplate: "%s | TWSU",
+    titleTemplate: "TWSU | %s",
     // Idioma de las fechas. Sigue el diseño del cliente (October 21, 2026).
     locale: "en",
   },
