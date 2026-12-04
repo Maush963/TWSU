@@ -7,7 +7,11 @@ import { CONTINENTS, type Continent } from "@/lib/constants";
 
 const ORDER: readonly Continent[] = CONTINENTS.map((continent) => continent.value);
 const GLOBE_SIZE = { width: 1100, height: 594 };
-const src = (region: Continent) => `/atlas/globes/${region}.webp`;
+// Regiones con el globo nuevo (girado para centrar el continente). Las demás siguen con el anterior.
+// Si el nuevo se aprueba, se renombran los archivos y se quita esta lista.
+const ROTATED: readonly Continent[] = ["africa", "asia", "europa", "oceania"];
+const src = (region: Continent) =>
+  `/atlas/globes/${region}${ROTATED.includes(region) ? "-v2" : ""}.webp`;
 
 // Distancia que recorre la textura al girar, en porcentaje del ancho del globo.
 const TRAVEL = 70;
