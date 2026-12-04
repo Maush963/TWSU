@@ -324,7 +324,7 @@ scripts/seed.ts crea todo con identificadores fijos, así se puede correr varias
 ## 14. Hosting y despliegue
 
 - Plan de Hostinger con Node.js, no hosting compartido
-- Repo de GitHub conectado a Hostinger, se despliega la rama principal
+- Hostinger no está conectado a GitHub: se despliega subiendo un `.zip` que genera `npm run zip` (ver `docs/hostinger.md`). Un push a `main` no despliega nada
 - Sanity Studio se despliega aparte con el comando de Sanity
 - Webhook de Sanity que llama a /api/revalidate con un secreto, el endpoint verifica el secreto e invalida las etiquetas
 

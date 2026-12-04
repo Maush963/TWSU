@@ -1,5 +1,20 @@
 # Hostinger
 
+## Cómo se despliega (por zip)
+
+Hostinger no está conectado a GitHub. Un `git push` no despliega nada: lo que cuenta es el zip.
+
+1. Corre `npm run build` para confirmar que compila.
+2. Corre `npm run zip`. Crea `TWSU-hostinger.zip` en la carpeta de arriba de `TWSU` y reemplaza el anterior solo si el nuevo salió bien.
+3. Sube ese zip en el panel de Hostinger (Web Apps con Node.js). Comando de build `npm run build`, de arranque `npm start`.
+4. Las variables de entorno se cargan en el panel, nunca en el zip. El zip no lleva `.env.local`, `node_modules`, `.next` ni los originales de los globos (`scripts/data/globes-source`).
+5. Después de cambiar una variable `NEXT_PUBLIC_*` hay que volver a compilar: se incrustan al compilar.
+6. Cada cambio de código o de textos exige un zip nuevo. El contenido de Sanity no: se actualiza solo por el webhook.
+
+Variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET`, `MAIL_API_KEY`, `MAIL_LIST_ID`, `MAIL_SERVER_PREFIX` (solo Mailchimp), `NEXT_PUBLIC_GOOGLE_TAG_ID` (admite varios IDs separados por coma: `GTM-…`, `G-…`, `AW-…`), `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_TIKTOK_PIXEL_ID`. `/api/health` dice cuáles están cargadas.
+
+Versión de Next.js al armar este documento: 16.5.0 (parche de seguridad sobre 16.4.3).
+
 Notas de la prueba de humo (tarea 0.2). Se llenan al hacer el despliegue.
 
 La prueba de humo se hizo en Vercel. Falta repetirla en Hostinger si el cliente va a alojar ahí.
