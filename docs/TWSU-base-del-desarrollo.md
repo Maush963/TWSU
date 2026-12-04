@@ -317,7 +317,9 @@ scripts/seed.ts crea todo con identificadores fijos, así se puede correr varias
 - Un componente en el layout carga el tag de Google y los pixels de Meta y TikTok
 - Los identificadores vienen de variables de entorno
 - Se cargan con next/script después de que la página es interactiva
-- No se instala GA4 ni se programan eventos propios, solo lo que pase el cliente
+- `NEXT_PUBLIC_GOOGLE_TAG_ID` acepta varios identificadores de Google separados por coma (`GTM-…`, `G-…`, `AW-…`). Si se usa Tag Manager, GA4 y Ads se configuran dentro y no se repiten aquí, para no contar doble
+- Un solo evento propio, la conversión: suscripción enviada con éxito (`src/lib/tracking/events.ts`). Manda `Lead` a Meta, `SubmitForm` a TikTok, `generate_lead` a GA4 y `newsletter_subscribe` al `dataLayer` de Tag Manager
+- No hay más eventos propios (clics, mapas de calor): el cliente no los pidió
 
 ## 14. Hosting y despliegue
 

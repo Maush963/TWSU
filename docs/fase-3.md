@@ -31,7 +31,7 @@ Al terminar la Fase 3, `/about` muestra el resumen del proyecto con sus personaj
 
 - `/api/contact` no existe todavía. Recibe nombre, teléfono, empresa y correo (sección 12) y además un mensaje si el diseño lo trae.
 - Los correos no se guardan en el hosting: viven en la herramienta de correo. Para el formulario de Join, que es un contacto y no una suscripción, hay que decidir si va a la lista o se envía por correo a `CONTACT_TO_EMAIL` (ver bloqueos).
-- Sección 13: sin GA4 ni eventos propios. Solo se cargan los scripts con los códigos del cliente.
+- Sección 13: solo se cargan los scripts con los códigos del cliente, más un evento de conversión propio: la suscripción exitosa (`src/lib/tracking/events.ts`). El identificador de Google acepta varios valores separados por coma.
 
 ## Reglas para todas las tareas
 

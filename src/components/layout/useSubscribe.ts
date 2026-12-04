@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { trackSubscribe } from "@/lib/tracking/events";
 
 export type SubscribeStatus = "idle" | "sending" | "success" | "error";
 
@@ -28,6 +29,7 @@ export function useSubscribe() {
           startedAt: startedAt.current,
         }),
       });
+      if (response.ok) trackSubscribe();
       setStatus(response.ok ? "success" : "error");
     } catch {
       setStatus("error");

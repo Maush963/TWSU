@@ -21,25 +21,33 @@ const TIKTOK_PIXEL_ID = /^[A-Z0-9]{10,30}$/;
 // Los identificadores ya pasaron la validación; `JSON.stringify` los escribe como texto entre comillas.
 const text = (value: string) => JSON.stringify(value);
 
-function googleScripts(id: string): TrackingScript[] {
-  if (GOOGLE_GTM_ID.test(id)) {
-    return [
-      {
-        id: "google-tag-manager",
-        code: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer",${text(id)});`,
-      },
-    ];
+// Acepta varios identificadores de Google separados por coma (por ejemplo GTM, GA4 y Ads).
+// Los que no tienen un formato válido se descartan.
+function googleScripts(value: string): TrackingScript[] {
+  const ids = value.split(",").map((id) => id.trim()).filter(Boolean);
+  const scripts: TrackingScript[] = [];
+
+  const gtm = ids.find((id) => GOOGLE_GTM_ID.test(id));
+  if (gtm) {
+    scripts.push({
+      id: "google-tag-manager",
+      code: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({"gtm.start":new Date().getTime(),event:"gtm.js"});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src="https://www.googletagmanager.com/gtm.js?id="+i;f.parentNode.insertBefore(j,f);})(window,document,"script","dataLayer",${text(gtm)});`,
+    });
   }
-  if (GOOGLE_GTAG_ID.test(id)) {
-    return [
-      { id: "google-tag-library", src: `https://www.googletagmanager.com/gtag/js?id=${id}` },
+
+  // GA4 y Ads comparten una sola librería de gtag; cada uno se configura aparte.
+  const gtags = [...new Set(ids.filter((id) => GOOGLE_GTAG_ID.test(id)))];
+  const [first] = gtags;
+  if (first) {
+    scripts.push(
+      { id: "google-tag-library", src: `https://www.googletagmanager.com/gtag/js?id=${first}` },
       {
         id: "google-tag",
-        code: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config",${text(id)});`,
+        code: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());${gtags.map((id) => `gtag("config",${text(id)});`).join("")}`,
       },
-    ];
+    );
   }
-  return [];
+  return scripts;
 }
 
 function metaScripts(id: string): TrackingScript[] {

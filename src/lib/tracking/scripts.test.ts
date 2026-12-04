@@ -70,3 +70,18 @@ describe("buildTrackingScripts", () => {
     for (const script of scripts) expect(Boolean(script.src) !== Boolean(script.code)).toBe(true);
   });
 });
+
+describe("varios identificadores de Google", () => {
+  it("configura GA4 y Ads con una sola librería", () => {
+    const scripts = buildTrackingScripts({ google: "G-ABC123XYZ9, AW-123456789" });
+    expect(ids(scripts)).toEqual(["google-tag-library", "google-tag"]);
+    expect(scripts[1]?.code).toContain('gtag("config","G-ABC123XYZ9")');
+    expect(scripts[1]?.code).toContain('gtag("config","AW-123456789")');
+  });
+
+  it("carga Tag Manager y gtag a la vez, y descarta lo inválido", () => {
+    const scripts = buildTrackingScripts({ google: `${GTM},${GOOGLE},"><script>` });
+    expect(ids(scripts)).toEqual(["google-tag-manager", "google-tag-library", "google-tag"]);
+    expect(scripts.some((script) => script.code?.includes("<script>"))).toBe(false);
+  });
+});
