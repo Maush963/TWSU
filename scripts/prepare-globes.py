@@ -1,13 +1,10 @@
 """Prepara los globos del atlas móvil: quita el fondo, los recorta en círculo y se queda con la mitad superior.
 
-Uso: python scripts/prepare-globes.py [v2]
+Uso: python scripts/prepare-globes.py
 Lee scripts/data/globes-source/*.png (globo completo, con fondo negro o transparente irregular)
 y escribe public/atlas/globes/<region>.webp (media esfera con fondo transparente).
-Con `v2` lee scripts/data/globes-source-v2/ (globos girados para centrar el continente) y escribe
-<region>-v2.webp, sin tocar los anteriores. Solo procesa las regiones que tengan imagen en esa carpeta.
 Requiere Pillow, numpy y scipy.
 """
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -15,9 +12,7 @@ from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent
-V2 = "v2" in sys.argv[1:]
-SOURCE = ROOT / "data" / ("globes-source-v2" if V2 else "globes-source")
-SUFFIX = "-v2" if V2 else ""
+SOURCE = ROOT / "data" / "globes-source"
 OUT = ROOT.parent / "public" / "atlas" / "globes"
 NAMES = {"America": "america", "Europa": "europa", "Asia": "asia", "Africa": "africa", "Oceania": "oceania"}
 INSET = 9  # píxeles que se recortan del borde para quitar el halo del fondo
@@ -55,6 +50,6 @@ for source in sorted(SOURCE.glob("*.png")):
     half = Image.fromarray(pixels).crop((left, top, right, bottom))
     half = half.resize(HALF_SIZE, Image.LANCZOS)  # mismo tamaño en las cinco, para que el cambio no salte
     OUT.mkdir(parents=True, exist_ok=True)
-    target = OUT / f"{NAMES[source.stem]}{SUFFIX}.webp"
+    target = OUT / f"{NAMES[source.stem]}.webp"
     half.save(target, "WEBP", quality=88, method=6)
     print(f"{source.name}: centro=({cx:.0f},{cy:.0f}) radio={radius:.0f} -> {target.name} {half.size} {target.stat().st_size // 1024} KB")

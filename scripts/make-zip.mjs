@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const out = resolve("..", "TWSU-hostinger.zip");
-const EXCLUDE = [/^scripts\/data\/globes-source(-v2)?\//, /^public\/atlas\/globes\/.*\.png$/, /^\.env(?!\.example$)/];
+const EXCLUDE = [/^scripts\/data\/globes-source\//, /^public\/atlas\/globes\/.*\.png$/, /^\.env(?!\.example$)/];
 
 const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" })
   .split("\n")
